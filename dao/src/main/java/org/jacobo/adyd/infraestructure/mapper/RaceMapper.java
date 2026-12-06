@@ -6,7 +6,7 @@ import org.jacobo.adyd.infraestructure.entities.RaceEntity;
 import org.mapstruct.Mapper;
 import org.springframework.data.domain.Page;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {CampaignMapper.class})
 public interface RaceMapper {
 
     RaceModel toDomain(RaceEntity raceEntity);

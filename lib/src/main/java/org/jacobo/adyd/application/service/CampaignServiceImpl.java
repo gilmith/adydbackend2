@@ -65,7 +65,7 @@ public class CampaignServiceImpl implements CampaignService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public CampaignRaceModel findAllRacesByCampaignId(Long campaignId) {
         return campaignRepository.findAllRacesByCampaignId(campaignId)
                 .orElseThrow(() -> new NotFoundRunTimeException("Campaign not found"));

@@ -193,4 +193,60 @@
         </plugins>
     </build>
 
+    <profiles>
+        <!-- Publica el cliente Angular generado en el repositorio gilmith/adyd-angular-client.
+             Activar con -Pangular-publish y definir la variable de entorno ANGULAR_CLIENT_TOKEN. -->
+        <profile>
+            <id>angular-publish</id>
+
+            <properties>
+                <angular.client.repo>gilmith/adyd-angular-client</angular.client.repo>
+            </properties>
+
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.1.1</version>
+
+                        <executions>
+                            <execution>
+                                <id>publish-angular-client-git</id>
+                                <phase>install</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+
+                                <configuration>
+                                    <executable>bash</executable>
+                                    <arguments>
+                                        <argument>-c</argument>
+                                        <argument>set -e
+CLIENT_DIR="${project.basedir}/target/generated-clients/angular"
+VERSION="${project.version}"
+REPO="${angular.client.repo}"
+if [ -z "$ANGULAR_CLIENT_TOKEN" ]; then echo "ERROR: define la variable de entorno ANGULAR_CLIENT_TOKEN con permisos de escritura sobre $REPO"; exit 1; fi
+cd "$CLIENT_DIR"
+export CLIENT_VERSION="$VERSION"
+node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.CLIENT_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+git init -q
+git config user.name "github-actions[bot]"
+git config user.email "github-actions[bot]@users.noreply.github.com"
+git add -A
+git commit -q -m "release: cliente Angular $VERSION" || true
+git branch -M main
+git remote remove origin 2&gt;/dev/null || true
+git remote add origin "https://x-access-token:$ANGULAR_CLIENT_TOKEN@github.com/$REPO.git"
+git push --force origin main</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
 </project>

@@ -1,12 +1,15 @@
 package org.jacobo.adyd.infraestructure.projection;
 
-import org.jacobo.adyd.infraestructure.entities.RaceEntity;
-
-import java.util.List;
+import java.time.LocalDateTime;
 
 public interface CampaignRaceProjection {
 
     String getCampaignName();
+    Long getCampaignId();
     String getRaceName();
     Long getRaceId();
+    LocalDateTime getCreateDate();
+    String getCreateUser();
+    LocalDateTime getUpdateDate();
+    String getUpdateUser();
 }

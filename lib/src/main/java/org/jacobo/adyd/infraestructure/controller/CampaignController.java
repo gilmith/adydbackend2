@@ -68,7 +68,7 @@ public class CampaignController implements CampaignControllerApi {
 
     @Override
     public ResponseEntity<CampaignRaceDto> getRaceByCampaignId(Long campaignId, String xAPIVersion){
-        return ResponseEntity.ok(campaignMapper.toCampaignRaceDto(campaignService.getRaceByCampaignId(campaignId)));
+        return ResponseEntity.ok(campaignMapper.toCampaignRaceDto(campaignService.getRaceByCampaignId(campaignId), xAPIVersion));
     }
 
     @Override

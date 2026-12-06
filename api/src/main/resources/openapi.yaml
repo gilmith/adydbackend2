@@ -127,7 +127,8 @@ paths:
       - $ref: '#/components/parameters/XApiVersion'
     get:
       summary: get all available races for campaign
-      description: "Obtiene todas las razas de Dragones y Mazmorras disponibles para una campaña específica (ej: Humano, Enano, Elfo para Forgotten Realms)"
+      description: "Obtiene todas las razas de Dragones y Mazmorras disponibles para una campaña específica (ej: Humano, Enano, Elfo para Forgotten Realms) y al fecha de 
+      incorporacion a la campaña dentro del objeto race"
       operationId: getRaceByCampaignId
       tags:
         - campaign-controller
@@ -696,6 +697,7 @@ components:
       type: object
       required:
         - name
+        - id
       properties:
         id:
           type: integer
@@ -703,6 +705,11 @@ components:
         name:
           type: string
           description: "Nombre de la raza en Dragones y Mazmorras (ej: Humano, Enano, Elfo, Tiefling, Dragonborn)"
+        lastUpdate:
+          type: string
+          format: date-time
+        lastUpdater:
+          type: string
     CreateCampaignDto:
       type: object
       required:
@@ -728,7 +735,12 @@ components:
           type: string
         description:
           type: string
-          description: Descripción detallada de la campaña con escenario, lore y reglas específicas de D&D
+          description: "Breve descripcion de la campaña"
+        lastUpdate:
+          type: string
+          format: date-time
+        lastUpdater:
+          type: string
         lastUpdate:
           type: string
           format: date-time

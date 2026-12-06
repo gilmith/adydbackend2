@@ -33,7 +33,7 @@ public class CasbinAuthorizationManager implements AuthorizationManager<RequestA
         val userId = extractUserId(auth);
         val sub = extractRole(auth);
         val domain = "default";
-        val obj = mapUrlToResource(context.getRequest().getRequestURI());
+        val obj = context.getRequest().getRequestURI();
         val act = mapMethodToAction(context.getRequest().getMethod());
 
         final boolean allowed = enforcer.enforce(sub, domain, obj, act);

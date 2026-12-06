@@ -22,15 +22,15 @@ public class CampaignEntity extends CommonEntity {
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "campaign_player_class",
-            joinColumns = @JoinColumn(name = "id_campaign"),
-            inverseJoinColumns = @JoinColumn(name = "id_player_class"))
+            joinColumns = @JoinColumn(name = "campaign_id"),
+            inverseJoinColumns = @JoinColumn(name = "player_class_id"))
     private Set<PlayerClassEntity> playerClasses;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "race_campaign",
-            joinColumns = @JoinColumn(name = "id_campaign"),
-            inverseJoinColumns = @JoinColumn(name = "id_race"))
+            joinColumns = @JoinColumn(name = "campaign_id"),
+            inverseJoinColumns = @JoinColumn(name = "race_id"))
     private Set<RaceEntity> raceEntities;
 
     @OneToOne(fetch = FetchType.LAZY)

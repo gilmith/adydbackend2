@@ -13,7 +13,18 @@ import java.util.Set;
 public interface CampaignJpaRepository extends JpaRepository<CampaignEntity, Long> {
 
     @Query("""
-        SELECT c.name as campaignName, r.name as raceName, r.id as raceId FROM CampaignEntity c JOIN c.raceEntities r WHERE c.id = :campaignId
+        SELECT c.name as campaignName,
+               c.id as campaignId,
+               r.name as raceName,
+               r.id as raceId,
+               rc.createDate as createDate,
+               rc.createUser as createUser,
+               rc.updateDate as updateDate,
+               rc.updateUser as updateUser
+               FROM CampaignEntity c
+               JOIN RaceCampaignEntity rc ON rc.id.campaignEntity.id = c.id
+               JOIN RaceEntity r ON r.id = rc.id.raceEntity.id
+               WHERE c.id = :campaignId
     """)
     List<CampaignRaceProjection> findAllRacesByCampaignId(Long campaignId);
 

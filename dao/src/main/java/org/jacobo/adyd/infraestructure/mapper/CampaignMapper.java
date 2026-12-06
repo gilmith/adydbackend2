@@ -50,7 +50,7 @@ public interface CampaignMapper {
                 .build();
     }
 
-    default CampaignRaceModel raceProjectionToDoman(List<CampaignRaceProjection> projections) {
+    default CampaignRaceModel raceProjectionToDomain(List<CampaignRaceProjection> projections) {
         final Map<String, List<RaceModel>> grouped = projections.stream().collect(Collectors.groupingBy(
                 CampaignRaceProjection::getCampaignName,
                 Collectors.mapping(this::toRaceModel, Collectors.toList())
@@ -66,6 +66,10 @@ public interface CampaignMapper {
         return RaceModel.builder()
                 .id(campaignRaceProjection.getRaceId())
                 .name(campaignRaceProjection.getRaceName())
+                .createDate(campaignRaceProjection.getCreateDate())
+                .createUser(campaignRaceProjection.getCreateUser())
+                .updateDate(campaignRaceProjection.getUpdateDate())
+                .updateUser(campaignRaceProjection.getUpdateUser())
                 .build();
     }
 }
