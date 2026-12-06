@@ -80,8 +80,21 @@ public interface CampaignDtoMapper {
     CampaignModel getModifiedCampaignModel(@MappingTarget CampaignModel target, CampaignModel source);
 
     @Mapping(target = "campaign", source = "campaignRace.campaignName")
-    @Mapping(target = "races", source = "campaignRace.races")
+    @Mapping(target = "races", expression = "java(mapRaces(campaignRace.getRaces(), xApiVersion))")
     CampaignRaceDto toCampaignRaceDto(CampaignRaceModel campaignRace, String xApiVersion);
+
+    default List<RaceDto> mapRaces(List<RaceModel> races, String xApiVersion) {
+        if (races == null) {
+            return null;
+        }
+        return races.stream()
+                .map(race -> toRaceDto(race, xApiVersion))
+                .toList();
+    }
+
+    @Mapping(target = "lastUpdate", expression = "java(resolveLastUpdate(race, xApiVersion))")
+    @Mapping(target = "lastUpdater", expression = "java(resolveLastUpdater(race, xApiVersion))")
+    RaceDto toRaceDto(RaceModel race, String xApiVersion);
 
     default LocalDateTime resolveLastUpdate(RaceModel raceModel, String xApiVersion) {
         if(xApiVersion.equals("2.0")) {
