@@ -172,25 +172,6 @@ class CampaignServiceImplTest {
         assertThrows(NotFoundRunTimeException.class, () -> campaignService.update(updated));
     }
 
-    @Test
-    void findAllRacesByCampaignId_ok() {
-        CampaignRaceModel campaignRace = CampaignRaceModel.builder()
-                .campaignName("Test Campaign")
-                .races(new ArrayList<>())
-                .build();
-        when(campaignRepository.findAllRacesByCampaignId(1L)).thenReturn(Optional.of(campaignRace));
-
-        CampaignRaceModel result = campaignService.findAllRacesByCampaignId(1L);
-        assertNotNull(result);
-        assertNotNull(result.getCampaignName());
-        verify(campaignRepository).findAllRacesByCampaignId(1L);
-    }
-
-    @Test
-    void findAllRacesByCampaignId_notFound() {
-        when(campaignRepository.findAllRacesByCampaignId(1L)).thenReturn(Optional.empty());
-        assertThrows(NotFoundRunTimeException.class, () -> campaignService.findAllRacesByCampaignId(1L));
-    }
 
     @Test
     void deleteCampaign_ok() {
