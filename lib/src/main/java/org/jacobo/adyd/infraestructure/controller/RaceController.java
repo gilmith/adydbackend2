@@ -35,12 +35,12 @@ public class RaceController implements RaceControllerApi {
             String sort
     ) {
         val pagination = PageMapper.of(page, size, sort);
-        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.getAllRaces(pagination)));
+        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.getAllRaces(pagination), xAPIVersion));
     }
 
     @Override
     public ResponseEntity<RaceDto> createNewRace(String xAPIVersion, RaceDto raceDto){
-        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.createNewRace(raceDtoMapper.toModel(raceDto))));
+        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.createNewRace(raceDtoMapper.toModel(raceDto)), xAPIVersion));
     }
 
     @Override
@@ -51,11 +51,11 @@ public class RaceController implements RaceControllerApi {
 
     @Override
     public ResponseEntity<RaceDto> getRaceById(Long raceId, String xAPIVersion) {
-        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.getRaceById(raceId)));
+        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.getRaceById(raceId), xAPIVersion));
     }
 
     @Override
     public ResponseEntity<RaceDto> modifyRace(Long raceId, String xAPIVersion, RaceDto raceDto) {
-        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.updateRace(raceId, raceDtoMapper.toModel(raceDto))));
+        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.updateRace(raceId, raceDtoMapper.toModel(raceDto)), xAPIVersion));
     }
 }

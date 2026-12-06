@@ -33,7 +33,7 @@ public class RaceCharacteristicController implements RaceCharacteristicControlle
     @Override
     public ResponseEntity<RaceDto> addCharacteristicToRace(Long raceId, String xAPIVersion, CharacteristicDto characteristicDto) {
         val result = characteristicService.createNewProperty(raceId, characteristicDtoMapper.toModel(characteristicDto), characteristicDto.getValue());
-        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.getRaceById(raceId)));
+        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.getRaceById(raceId), xAPIVersion));
     }
 
     @Override

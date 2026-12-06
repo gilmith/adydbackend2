@@ -20,8 +20,6 @@ public interface CampaignService {
 
     CampaignModel update(CampaignModel campaign) throws IOException;
 
-    CampaignRaceModel findAllRacesByCampaignId(Long campaignId);
-
     void deleteCampaign(Long id);
 
     void deleteCampaignRace(Long campaignId, Long raceId);

@@ -741,11 +741,6 @@ components:
           format: date-time
         lastUpdater:
           type: string
-        lastUpdate:
-          type: string
-          format: date-time
-        lastUpdater:
-          type: string
     CampaignRaceDto:
       type: object
       required:
