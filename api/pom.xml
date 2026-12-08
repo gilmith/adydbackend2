@@ -267,10 +267,16 @@ VERSION="${project.version}"
 REGISTRY="${verdaccio.registry}"
 cd "$CLIENT_DIR"
 export CLIENT_VERSION="$VERSION"
-echo -e "registry=$REGISTRY\n//localhost:4873/:_auth=amFjb2JvOmFkbWlu" > .npmrc
+if [ -n "$VERDACCIO_USER" ] &amp;&amp; [ -n "$VERDACCIO_PASSWORD" ]; then
+  AUTH="$(printf '%s:%s' "$VERDACCIO_USER" "$VERDACCIO_PASSWORD" | base64 | tr -d '\n')"
+  echo -e "registry=$REGISTRY\n//localhost:4873/:_auth=$AUTH" > .npmrc
+else
+  rm -f .npmrc
+  echo "AVISO: VERDACCIO_USER/VERDACCIO_PASSWORD no definidos; se usan las credenciales npm existentes (npm login --registry $REGISTRY)"
+fi
 node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.CLIENT_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
 PKG_NAME="$(node -p "require('./package.json').name")"
-npm unpublish "$PKG_NAME@$CLIENT_VERSION" --registry "$REGISTRY" 2>/dev/null || true
+npm unpublish "$PKG_NAME@$CLIENT_VERSION" --force --registry "$REGISTRY" 2>/dev/null || true
 npm publish --registry "$REGISTRY" --tag=latest</argument>
                                     </arguments>
                                 </configuration>
