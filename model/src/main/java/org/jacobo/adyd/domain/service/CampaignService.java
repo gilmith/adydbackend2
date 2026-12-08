@@ -31,4 +31,6 @@ public interface CampaignService {
     CampaignPlayerClassModel getPlayerClassForCampaign(Long campaignId);
 
     CampaignRaceModel getRaceByCampaignId(Long campaignId);
+
+    void deleteCampaignPlayerClass(Long campaignId, Long playerClassId);
 }

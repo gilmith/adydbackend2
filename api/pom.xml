@@ -174,20 +174,6 @@
                             </arguments>
                         </configuration>
                     </execution>
-                    <execution>
-                        <id>yalc-publish-angular-client</id>
-                        <phase>install</phase>
-                        <goals>
-                            <goal>exec</goal>
-                        </goals>
-                        <configuration>
-                            <executable>bash</executable>
-                            <arguments>
-                                <argument>-c</argument>
-                                <argument>export NVM_DIR="$HOME/.nvm" &amp;&amp; [ -s "$NVM_DIR/nvm.sh" ] &amp;&amp; . "$NVM_DIR/nvm.sh" &amp;&amp; cd ${project.basedir}/target/generated-clients/angular &amp;&amp; (command -v yalc &gt;/dev/null 2&gt;&amp;1 &amp;&amp; yalc publish --push || npx --yes yalc publish --push || true)</argument>
-                            </arguments>
-                        </configuration>
-                    </execution>
                 </executions>
             </plugin>
         </plugins>
@@ -239,6 +225,53 @@ git branch -M main
 git remote remove origin 2&gt;/dev/null || true
 git remote add origin "https://x-access-token:$ANGULAR_CLIENT_TOKEN@github.com/$REPO.git"
 git push --force origin main</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Publica el cliente Angular en Verdaccio -->
+        <profile>
+            <id>angular-verdaccio-publish</id>
+
+            <properties>
+                <verdaccio.registry>http://localhost:4873</verdaccio.registry>
+            </properties>
+
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.1.1</version>
+
+                        <executions>
+                            <execution>
+                                <id>publish-angular-client-verdaccio</id>
+                                <phase>install</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+
+                                <configuration>
+                                    <executable>bash</executable>
+                                    <arguments>
+                                        <argument>-c</argument>
+                                        <argument>set -e
+CLIENT_DIR="${project.basedir}/target/generated-clients/angular"
+VERSION="${project.version}"
+REGISTRY="${verdaccio.registry}"
+cd "$CLIENT_DIR"
+export CLIENT_VERSION="$VERSION"
+echo -e "registry=$REGISTRY\n//localhost:4873/:_auth=amFjb2JvOmFkbWlu" > .npmrc
+node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.CLIENT_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+PKG_NAME="$(node -p "require('./package.json').name")"
+npm unpublish "$PKG_NAME@$CLIENT_VERSION" --registry "$REGISTRY" 2>/dev/null || true
+npm publish --registry "$REGISTRY" --tag=latest</argument>
                                     </arguments>
                                 </configuration>
                             </execution>

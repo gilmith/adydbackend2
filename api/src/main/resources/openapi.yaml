@@ -162,6 +162,27 @@ paths:
   /campaign/{campaignId}/player-class/{playerClassId}:
     parameters:
       - $ref: '#/components/parameters/XApiVersion'
+    delete:
+      summary: "delete relation between player class and campaign"
+      operationId: delPlayerClassInCampaign
+      tags:
+        - campaign-controller
+      parameters:
+        - name: campaignId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: playerClassId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        202:
+          description: accepted
     post:
       summary: add relation between player class and campaign
       operationId: addPlayerClassInCampaign

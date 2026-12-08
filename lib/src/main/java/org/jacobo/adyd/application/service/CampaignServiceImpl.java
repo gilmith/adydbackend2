@@ -115,4 +115,11 @@ public class CampaignServiceImpl implements CampaignService {
         return campaignRepository.findAllRacesByCampaignId(campaignId)
                 .orElseThrow(() -> new NotFoundRunTimeException("Campaign not found"));
     }
+
+    @Override
+    public void deleteCampaignPlayerClass(Long campaignId, Long playerClassId) {
+        val campaign = campaignRepository.findById(campaignId).orElseThrow(() -> new NotFoundRunTimeException("Campaign not found"));
+        campaign.getPlayerClasses().removeIf(pc -> pc.getId().equals(playerClassId));
+        campaignRepository.save(campaign);
+    }
 }
