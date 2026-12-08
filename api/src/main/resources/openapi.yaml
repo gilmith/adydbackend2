@@ -668,7 +668,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AbilityDto'
-
+  /permisions:
+    parameters:
+      - $ref: '#/components/parameters/XApiVersion'
+    get:
+      operationId: getPermissions
+      tags:
+        - permission-controller
+      summary: get permission by role in token
+      description: "Obtiene los permisos segun lo que llegue en el token"
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionDto'
 components:
   securitySchemes:
     BearerAuth:
@@ -677,6 +692,10 @@ components:
       bearerFormat: JWT
       description: Introduce el token JWT emitido por Keycloak precedido por 'Bearer '
   schemas:
+    PermissionDto:
+      type: array
+      items:
+        type: string
     PaginatedDto:
       type: object
       required:
