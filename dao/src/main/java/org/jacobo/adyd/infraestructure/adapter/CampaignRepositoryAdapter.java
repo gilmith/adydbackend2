@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.jacobo.adyd.domain.model.*;
 import org.jacobo.adyd.domain.repository.CampaignRepository;
-import org.jacobo.adyd.infraestructure.entities.CampaignEntity;
 import org.jacobo.adyd.infraestructure.entities.FileStoreEntity;
 import org.jacobo.adyd.infraestructure.mapper.CampaignMapper;
 import org.jacobo.adyd.infraestructure.persistence.CampaignJpaRepository;
@@ -69,7 +68,7 @@ public class CampaignRepositoryAdapter implements CampaignRepository {
         if (projections.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(campaignMapper.raceProjectionToDoman(projections));
+        return Optional.of(campaignMapper.raceProjectionToDomain(projections));
     }
 
     @Override

@@ -66,13 +66,6 @@ public class CampaignServiceImpl implements CampaignService {
 
     @Override
     @Transactional
-    public CampaignRaceModel findAllRacesByCampaignId(Long campaignId) {
-        return campaignRepository.findAllRacesByCampaignId(campaignId)
-                .orElseThrow(() -> new NotFoundRunTimeException("Campaign not found"));
-    }
-
-    @Override
-    @Transactional
     public void deleteCampaign(Long id) {
         campaignRepository.deleteById(id);
     }
@@ -121,5 +114,12 @@ public class CampaignServiceImpl implements CampaignService {
     public CampaignRaceModel getRaceByCampaignId(Long campaignId) {
         return campaignRepository.findAllRacesByCampaignId(campaignId)
                 .orElseThrow(() -> new NotFoundRunTimeException("Campaign not found"));
+    }
+
+    @Override
+    public void deleteCampaignPlayerClass(Long campaignId, Long playerClassId) {
+        val campaign = campaignRepository.findById(campaignId).orElseThrow(() -> new NotFoundRunTimeException("Campaign not found"));
+        campaign.getPlayerClasses().removeIf(pc -> pc.getId().equals(playerClassId));
+        campaignRepository.save(campaign);
     }
 }
