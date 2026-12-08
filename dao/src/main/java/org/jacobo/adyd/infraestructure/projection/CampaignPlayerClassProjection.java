@@ -10,8 +10,8 @@ public interface CampaignPlayerClassProjection {
     public String getPlayerClassName();
     public Long getPlayerClassId();
     public LocalDateTime getCreateDate();
+    public String getCreateUser();
     public LocalDateTime getUpdateDate();
-    public String createUser();
-    public String updateUser();
+    public String getUpdateUser();
 
 }

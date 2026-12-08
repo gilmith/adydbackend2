@@ -3,7 +3,6 @@ package org.jacobo.adyd.infraestructure.mapper;
 import org.jacobo.adyd.api.dto.PaginatedDto;
 import org.jacobo.adyd.api.dto.PaginatedDtoContentInner;
 import org.jacobo.adyd.api.dto.RaceDto;
-import org.jacobo.adyd.domain.model.CampaignModel;
 import org.jacobo.adyd.domain.model.RaceModel;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

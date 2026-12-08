@@ -47,6 +47,10 @@ public interface CampaignMapper {
                 .id(projection.getPlayerClassId())
                 .name(projection.getPlayerClassName())
                 .hitDice(projection.getHitDice())
+                .createDate(projection.getCreateDate())
+                .createUser(projection.getCreateUser())
+                .updateDate(projection.getUpdateDate())
+                .updateUser(projection.getUpdateUser())
                 .build();
     }
 

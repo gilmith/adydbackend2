@@ -1,10 +1,7 @@
 package org.jacobo.adyd.infraestructure.mapper;
 
 import org.jacobo.adyd.api.dto.*;
-import org.jacobo.adyd.domain.model.CampaignModel;
-import org.jacobo.adyd.domain.model.CampaignPlayerClassModel;
-import org.jacobo.adyd.domain.model.CampaignRaceModel;
-import org.jacobo.adyd.domain.model.RaceModel;
+import org.jacobo.adyd.domain.model.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -116,9 +113,41 @@ public interface CampaignDtoMapper {
         return null;
     }
 
+    @Mapping(target = "lastUpdate", expression = "java(resolveLastUpdate(playerClassModel, xApiVersion))")
+    @Mapping(target = "lastUpdater", expression = "java(resolveLastUpdater(playerClassModel, xApiVersion))")
+    PlayerClassDto toPlayerClassDto(PlayerClassModel playerClassModel, String xApiVersion);
+
+    default LocalDateTime resolveLastUpdate(PlayerClassModel playerClassModel, String xApiVersion) {
+        if(xApiVersion.equals("2.0")) {
+            if (Objects.nonNull(playerClassModel.getUpdateDate()) && playerClassModel.getUpdateDate().isAfter(playerClassModel.getCreateDate())) {
+                return playerClassModel.getUpdateDate();
+            }
+            return playerClassModel.getCreateDate();
+        }
+        return null;
+    }
+
+    default String resolveLastUpdater(PlayerClassModel playerClassModel, String xApiVersion) {
+        if(xApiVersion.equals("2.0")) {
+            if (Objects.nonNull(playerClassModel.getUpdateDate()) && playerClassModel.getUpdateDate().isAfter(playerClassModel.getCreateDate())) {
+                return playerClassModel.getUpdateUser();
+            }
+            return playerClassModel.getCreateUser();
+        }
+        return null;
+    }
 
     @Mapping(target = "campaign", source = "playerClassForCampaign.campaign")
-    @Mapping(target = "playerClass", source = "playerClassForCampaign.playerClass")
+    @Mapping(target = "playerClass", expression = "java(mapPlayerClass(playerClassForCampaign.getPlayerClass(), xAPIVersion))")
     CampaignPlayerClassDto toCampaignPlayerClassDto(CampaignPlayerClassModel playerClassForCampaign, String xAPIVersion);
+
+    default List<PlayerClassDto> mapPlayerClass(List<PlayerClassModel> playerClassModels, String xApiVersion) {
+        if (playerClassModels == null) {
+            return null;
+        }
+        return playerClassModels.stream()
+                .map(playerClass -> toPlayerClassDto(playerClass, xApiVersion))
+                .toList();
+    }
 
 }
