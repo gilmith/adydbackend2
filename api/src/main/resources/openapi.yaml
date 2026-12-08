@@ -685,6 +685,7 @@ components:
       type: object
       required:
         - name
+        - id
       properties:
         id:
           type: integer
@@ -692,6 +693,11 @@ components:
         name:
           type: string
         hitDice:
+          type: string
+        lastUpdate:
+          type: string
+          format: date-time
+        lastUpdater:
           type: string
     RaceDto:
       type: object

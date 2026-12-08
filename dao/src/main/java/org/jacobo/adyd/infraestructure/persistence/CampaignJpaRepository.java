@@ -31,7 +31,18 @@ public interface CampaignJpaRepository extends JpaRepository<CampaignEntity, Lon
     void deleteCampaignEntitiesByRaceEntities(Set<RaceEntity> raceEntities);
 
     @Query("""
-        SELECT c.name as campaignName, p.name as playerClassName, p.id as playerClassId, p.hitDice as hitDice FROM CampaignEntity c JOIN c.playerClasses p WHERE c.id = :campaignId
+               SELECT c.name as campaignName,
+               c.id as campaignId,
+               pc.name as playerClassName,
+               pc.id as playerClassId,
+               pcc.createDate as createDate,
+               pcc.createUser as createUser,
+               pcc.updateDate as updateDate,
+               pcc.updateUser as updateUser
+               FROM CampaignEntity c
+               JOIN PlayerClassCampaignEntity pcc ON pcc.id.campaignEntity.id = c.id
+               JOIN PlayerClassEntity pc ON pc.id = pcc.id.raceEntity.id
+               WHERE c.id = :campaignId
     """)
     List<CampaignPlayerClassProjection> findAllPlayerClassForCampaign(Long campaignId);
 }

@@ -117,8 +117,8 @@ public interface CampaignDtoMapper {
     }
 
 
-    @Mapping(target = "campaign", source = "campaign")
-    @Mapping(target = "playerClass", source = "playerClass")
-    CampaignPlayerClassDto toCampaignPlayerClassDto(CampaignPlayerClassModel playerClassForCampaign);
+    @Mapping(target = "campaign", source = "playerClassForCampaign.campaign")
+    @Mapping(target = "playerClass", source = "playerClassForCampaign.playerClass")
+    CampaignPlayerClassDto toCampaignPlayerClassDto(CampaignPlayerClassModel playerClassForCampaign, String xAPIVersion);
 
 }

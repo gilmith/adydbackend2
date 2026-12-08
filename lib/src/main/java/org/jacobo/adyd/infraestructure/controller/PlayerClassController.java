@@ -31,17 +31,17 @@ public class PlayerClassController implements PlayerClassControllerApi {
             String sort
     ){
         val pagination = PageMapper.of(page, size, sort);
-        return ResponseEntity.ok(playerClassDtoMapper.toDto(playerClassService.getAll(pagination)));
+        return ResponseEntity.ok(playerClassDtoMapper.toDto(playerClassService.getAll(pagination), xAPIVersion));
     }
 
     @Override
     public ResponseEntity<PlayerClassDto> getPlayerClassById(Long id, String xAPIVersion){
-        return ResponseEntity.ok(playerClassDtoMapper.toDto(playerClassService.getById(id)));
+        return ResponseEntity.ok(playerClassDtoMapper.toDto(playerClassService.getById(id), xAPIVersion));
     }
 
     @Override
     public ResponseEntity<PlayerClassDto> createNewPlayerClass(String xAPIVersion, PlayerClassDto playerClassDto) {
-        return ResponseEntity.ok(playerClassDtoMapper.toDto(playerClassService.createNewPlayerClass(playerClassDtoMapper.toModel(playerClassDto))));
+        return ResponseEntity.ok(playerClassDtoMapper.toDto(playerClassService.createNewPlayerClass(playerClassDtoMapper.toModel(playerClassDto)), xAPIVersion));
     }
     @Override
     public ResponseEntity<Void> deletePlayerClassById(Long playerClassId, String xAPIVersion) {
