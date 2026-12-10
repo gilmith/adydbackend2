@@ -10,6 +10,7 @@ import org.jacobo.adyd.infraestructure.mapper.CharacteristicMapper;
 import org.jacobo.adyd.infraestructure.persistence.CharacteristicJpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -53,5 +54,10 @@ public class CharacteristicRepositoryAdapter implements CharacteristicRepository
     @Override
     public CharacteristicModel saveNewCharacteristic(CharacteristicModel characteristicModel, PlayerClassModel playerClassModel) {
         return characteristicMapper.toCharacteristic(characteristicJpaRepository.save(characteristicMapper.toEntity(characteristicModel)));
+    }
+
+    @Override
+    public List<CharacteristicModel> findByPlayerClass(Long playerClassId) {
+        return characteristicJpaRepository.findByPlayerClass(playerClassId).stream().map(characteristicMapper::toCharacteristic).toList();
     }
 }

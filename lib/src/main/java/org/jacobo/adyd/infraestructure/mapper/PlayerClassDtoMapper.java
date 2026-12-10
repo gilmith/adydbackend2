@@ -1,6 +1,7 @@
 package org.jacobo.adyd.infraestructure.mapper;
 
 
+import org.jacobo.adyd.api.dto.CreatePlayerClassDto;
 import org.jacobo.adyd.api.dto.PaginatedDto;
 import org.jacobo.adyd.api.dto.PaginatedDtoContentInner;
 import org.jacobo.adyd.api.dto.PlayerClassDto;
@@ -18,6 +19,9 @@ import java.util.Objects;
 public interface PlayerClassDtoMapper {
 
     PlayerClassModel toModel(PlayerClassDto playerClassDto);
+
+    @Mapping(target = "fileStoreUrl", source = "fileStoreUl")
+    PlayerClassModel toModel(CreatePlayerClassDto createPlayerClassDto);
 
     @Mapping(target = "lastUpdate", expression = "java(resolveLastUpdate(playerClassModel, xApiVersion))")
     @Mapping(target = "lastUpdater", expression = "java(resolveLastUpdater(playerClassModel, xApiVersion))")

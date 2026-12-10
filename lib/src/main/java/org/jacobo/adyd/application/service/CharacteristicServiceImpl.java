@@ -69,5 +69,10 @@ public class CharacteristicServiceImpl implements CharacteristicService {
                 .orElseThrow(() -> new NotFoundRunTimeException("Characteristic not found"));
     }
 
+    @Override
+    public List<CharacteristicModel> findByPlayerClassId(Long playerClassId) {
+        return characteristicRepository.findByPlayerClass(playerClassId);
+    }
+
 
 }

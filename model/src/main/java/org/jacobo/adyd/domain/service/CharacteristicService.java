@@ -17,4 +17,6 @@ public interface CharacteristicService {
     List<CharacteristicBuildInModel> getBuiltInCharacteristics();
 
     CharacteristicModel updateCharacteristic(Long raceId, Long characteristicId, CharacteristicModel model);
+
+    List<CharacteristicModel> findByPlayerClassId(Long playerClassId);
 }
