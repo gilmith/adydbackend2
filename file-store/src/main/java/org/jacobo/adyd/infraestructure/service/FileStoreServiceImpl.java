@@ -7,9 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
-import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.*;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -48,6 +46,17 @@ public class FileStoreServiceImpl implements FileStoreService {
             return adydS3.headObject(headRequest).sdkHttpResponse().isSuccessful();
         } catch (NoSuchKeyException e) {
             log.info("File does not exist in S3 bucket");
+            return false;
+        }
+    }
+
+    @Override
+    public Boolean existsBucket(String bucketName) {
+        val bucketRequest = HeadBucketRequest.builder().bucket(bucketName).build();
+        try {
+            return adydS3.headBucket(bucketRequest).sdkHttpResponse().isSuccessful();
+        } catch (NoSuchBucketException e){
+           log.info("Bucket does not exists");
             return false;
         }
     }

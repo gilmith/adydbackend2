@@ -24,6 +24,7 @@ public class CharacteristicModel extends BaseModel{
     private String value;
     private SymbolTypeEnum symbol;
     private String shortDescription;
+    private Long playerClassId;
 
 
 }

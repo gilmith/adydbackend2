@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.jacobo.adyd.api.PlayerClassControllerApi;
 import org.jacobo.adyd.api.dto.CharacteristicBuiltInDto;
+import org.jacobo.adyd.api.dto.CreatePlayerClassDto;
 import org.jacobo.adyd.api.dto.PaginatedDto;
 import org.jacobo.adyd.api.dto.PlayerClassDto;
 import org.jacobo.adyd.domain.service.PlayerClassService;
@@ -40,8 +41,8 @@ public class PlayerClassController implements PlayerClassControllerApi {
     }
 
     @Override
-    public ResponseEntity<PlayerClassDto> createNewPlayerClass(String xAPIVersion, PlayerClassDto playerClassDto) {
-        return ResponseEntity.ok(playerClassDtoMapper.toDto(playerClassService.createNewPlayerClass(playerClassDtoMapper.toModel(playerClassDto)), xAPIVersion));
+    public ResponseEntity<PlayerClassDto> createNewPlayerClass(String xAPIVersion, CreatePlayerClassDto createPlayerClassDto) {
+        return ResponseEntity.ok(playerClassDtoMapper.toDto(playerClassService.createNewPlayerClass(playerClassDtoMapper.toModel(createPlayerClassDto)), xAPIVersion));
     }
     @Override
     public ResponseEntity<Void> deletePlayerClassById(Long playerClassId, String xAPIVersion) {
