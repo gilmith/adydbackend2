@@ -61,5 +61,18 @@ public class FileStoreServiceImpl implements FileStoreService {
         }
     }
 
+    @Override
+    public void createBucket(String bucketName) {
+        val bucketRequest = CreateBucketRequest
+                .builder()
+                .bucket(bucketName)
+                .build();
+        try {
+            adydS3.createBucket(bucketRequest).sdkHttpResponse().isSuccessful();
+        } catch (BucketAlreadyExistsException e){
+            log.info("bucket already exists");
+        }
+    }
+
 
 }

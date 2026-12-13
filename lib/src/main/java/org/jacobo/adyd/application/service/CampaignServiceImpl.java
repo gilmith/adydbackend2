@@ -4,6 +4,7 @@ package org.jacobo.adyd.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.jacobo.adyd.domain.exception.AdydException;
 import org.jacobo.adyd.domain.exception.NotFoundRunTimeException;
 import org.jacobo.adyd.domain.model.CampaignModel;
 import org.jacobo.adyd.domain.model.CampaignPlayerClassModel;
@@ -13,6 +14,7 @@ import org.jacobo.adyd.domain.repository.PlayerClassRepository;
 import org.jacobo.adyd.domain.repository.RaceRepository;
 import org.jacobo.adyd.domain.service.CampaignService;
 import org.jacobo.adyd.domain.service.FileService;
+import org.jacobo.adyd.domain.service.FileStoreService;
 import org.jacobo.adyd.infraestructure.mapper.CampaignDtoMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,6 +34,7 @@ public class CampaignServiceImpl implements CampaignService {
     private final CampaignDtoMapper campaignMapper;
     private final RaceRepository raceRepository;
     private final PlayerClassRepository playerClassRepository;
+    private final FileStoreService fileStoreService;
     private final FileService fileService;
 
     @Override
@@ -49,6 +52,15 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public CampaignModel create(CampaignModel campaign) {
+        if(!fileStoreService.existsBucket("campaigns")) {
+            fileStoreService.createBucket("campaigns");
+        }
+        try {
+            val filestoreModel = fileService.uploadAndGenerateUrl(campaign.getCampaignImage().getFilename(), campaign.getCampaignImage().getInputStream());
+            campaign.setFileStore(filestoreModel);
+        } catch (IOException e) {
+            throw new AdydException("unable to upload image " + e.getMessage());
+        }
         return campaignRepository.save(campaign);
     }
 
