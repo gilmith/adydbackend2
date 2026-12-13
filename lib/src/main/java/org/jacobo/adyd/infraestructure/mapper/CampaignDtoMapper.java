@@ -2,11 +2,10 @@ package org.jacobo.adyd.infraestructure.mapper;
 
 import org.jacobo.adyd.api.dto.*;
 import org.jacobo.adyd.domain.model.*;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.*;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -57,11 +56,6 @@ public interface CampaignDtoMapper {
                 .map(item -> (PaginatedDtoContentInner) toDto(item, xApiVersion))
                 .toList();
     }
-
-
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "fileStore", ignore = true)
-    CampaignModel fromCreateModel(CreateCampaignDto campaignDto);
 
     @Mapping(target = "campaignDescription", source = "description")
     CampaignModel toModel(CampaignDto campaign);
@@ -149,5 +143,18 @@ public interface CampaignDtoMapper {
                 .map(playerClass -> toPlayerClassDto(playerClass, xApiVersion))
                 .toList();
     }
+    @Mappings(value ={
+          @Mapping(target = "name", source = "name"),
+          @Mapping(target = "campaignDescription", source = "description"),
+          @Mapping(target = "campaignImage", qualifiedByName = "getOrNullImage")
+    })
+    CampaignModel toModelFromParams(String name, String description, MultipartFile campaignImage);
 
+    @Named("getOrNullImage")
+    default Resource getOrNullImage(MultipartFile image){
+        if(image.getResource() == null) {
+            return null;
+        }
+        return image.getResource();
+    }
 }

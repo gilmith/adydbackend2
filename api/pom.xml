@@ -14,7 +14,7 @@
     <artifactId>api</artifactId>
 
     <properties>
-        <openapi-generator.version>7.25.0</openapi-generator.version>
+        <openapi-generator.version>7.28.0</openapi-generator.version>
     </properties>
 
     <dependencies>

@@ -10,4 +10,6 @@ public interface FileStoreService {
     Boolean exists(String fileName, String bucket);
 
     Boolean existsBucket(String bucketName);
+
+    void createBucket(String bucketName);
 }

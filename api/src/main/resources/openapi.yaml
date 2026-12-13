@@ -43,7 +43,7 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
               $ref: '#/components/schemas/CreateCampaignDto'
       responses:
@@ -832,8 +832,11 @@ components:
       properties:
         name:
           type: string
-        fileStoreUrl:
+        description:
           type: string
+        campaignImage:
+          type: string
+          format: binary
     CampaignDto:
       type: object
       required:
