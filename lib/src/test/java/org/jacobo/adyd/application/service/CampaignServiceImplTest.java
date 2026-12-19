@@ -6,6 +6,7 @@ import org.jacobo.adyd.domain.repository.CampaignRepository;
 import org.jacobo.adyd.domain.repository.PlayerClassRepository;
 import org.jacobo.adyd.domain.repository.RaceRepository;
 import org.jacobo.adyd.domain.service.FileService;
+import org.jacobo.adyd.domain.service.infra.BucketStore;
 import org.jacobo.adyd.infraestructure.mapper.CampaignDtoMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,6 +39,8 @@ class CampaignServiceImplTest {
     private PlayerClassRepository playerClassRepository;
     @Mock
     private FileService fileService;
+    @Mock
+    private BucketStore bucketStore;
     @InjectMocks
     private CampaignServiceImpl campaignService;
 
@@ -91,6 +94,21 @@ class CampaignServiceImplTest {
                 .races(Collections.emptySet())
                 .playerClasses(Collections.emptySet())
                 .build();
+        ByteArrayResource imageResource = new ByteArrayResource("test-content".getBytes()) {
+            @Override
+            public String getFilename() {
+                return "test.png";
+            }
+        };
+        campaign.setCampaignImage(imageResource);
+
+        FileStoreModel fileStore = FileStoreModel.builder()
+                .url("https://test.com/image.png")
+                .fileName("test.png")
+                .build();
+
+        when(bucketStore.existsBucket("campaigns")).thenReturn(true);
+        when(fileService.uploadAndGenerateUrl(anyString(), any(InputStream.class))).thenReturn(fileStore);
         when(campaignRepository.save(campaign)).thenReturn(campaign);
         CampaignModel result = campaignService.create(campaign);
         assertNotNull(result);

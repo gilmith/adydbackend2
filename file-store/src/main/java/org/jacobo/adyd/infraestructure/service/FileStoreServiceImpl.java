@@ -2,7 +2,9 @@ package org.jacobo.adyd.infraestructure.service;
 
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.jacobo.adyd.domain.service.FileStoreService;
+import org.jacobo.adyd.domain.exception.AdydFileException;
+import org.jacobo.adyd.domain.service.infra.BucketStore;
+import org.jacobo.adyd.domain.service.infra.ObjectStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -14,7 +16,7 @@ import java.io.InputStream;
 
 @Service
 @Slf4j
-public class FileStoreServiceImpl implements FileStoreService {
+public class FileStoreServiceImpl implements ObjectStore, BucketStore {
 
     private final S3Client adydS3;
     private final String fileStoreUrl;
@@ -25,13 +27,18 @@ public class FileStoreServiceImpl implements FileStoreService {
     }
 
     @Override
-    public String uploadFile(String fileName, String bucket, String contentType, InputStream inputStream) throws IOException {
+    public String uploadFile(String fileName, String bucket, String contentType, InputStream inputStream) throws AdydFileException {
         val request = PutObjectRequest.builder()
                 .bucket(bucket)
                 .key(fileName)
                 .contentType(contentType)
                 .build();
-        adydS3.putObject(request, RequestBody.fromBytes(inputStream.readAllBytes()));
+        try {
+            adydS3.putObject(request, RequestBody.fromBytes(inputStream.readAllBytes()));
+        } catch (IOException | S3Exception e) {
+            log.error("Upload error {}", e.getMessage());
+            throw new AdydFileException(String.format("Upload error for file %s", fileName), e.getMessage());
+        }
 
         return String.format("%s/buckets/%s/%s", fileStoreUrl, bucket, fileName);
     }

@@ -36,6 +36,12 @@
 
         <dependency>
             <groupId>org.jacobo.adyd</groupId>
+            <artifactId>file-store</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jacobo.adyd</groupId>
             <artifactId>authentication</artifactId>
             <version>${project.version}</version>
         </dependency>
