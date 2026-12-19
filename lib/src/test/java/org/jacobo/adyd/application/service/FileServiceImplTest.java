@@ -1,9 +1,10 @@
 package org.jacobo.adyd.application.service;
 
 import org.jacobo.adyd.domain.exception.AdydException;
+import org.jacobo.adyd.domain.exception.AdydFileException;
 import org.jacobo.adyd.domain.model.FileStoreModel;
 import org.jacobo.adyd.domain.repository.FileStoreRepository;
-import org.jacobo.adyd.domain.service.FileStoreService;
+import org.jacobo.adyd.domain.service.infra.ObjectStore;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,7 +25,7 @@ class FileServiceImplTest {
     @Mock
     private FileStoreRepository fileStoreRepository;
     @Mock
-    private FileStoreService fileStoreService;
+    private ObjectStore objectStore;
     @InjectMocks
     private FileServiceImpl fileService;
 
@@ -41,29 +42,29 @@ class FileServiceImplTest {
 
     @Test
     void existsFileInStorage_ok() {
-        when(fileStoreService.exists("test.png", "campaigns")).thenReturn(true);
+        when(objectStore.exists("test.png", "campaigns")).thenReturn(true);
 
         Boolean result = fileService.existsFileInStorage("test.png", "campaigns");
 
         assertTrue(result);
-        verify(fileStoreService).exists("test.png", "campaigns");
+        verify(objectStore).exists("test.png", "campaigns");
     }
 
     @Test
     void existsFileInStorage_notExists() {
-        when(fileStoreService.exists("missing.png", "campaigns")).thenReturn(false);
+        when(objectStore.exists("missing.png", "campaigns")).thenReturn(false);
 
         Boolean result = fileService.existsFileInStorage("missing.png", "campaigns");
 
         assertFalse(result);
-        verify(fileStoreService).exists("missing.png", "campaigns");
+        verify(objectStore).exists("missing.png", "campaigns");
     }
 
     @Test
     void uploadAndGenerateUrl_newFile() throws IOException {
         ByteArrayInputStream stream = new ByteArrayInputStream("test-content".getBytes());
         when(fileStoreRepository.findByFileName("test.png")).thenReturn(Optional.empty());
-        when(fileStoreService.uploadFile(eq("test.png"), eq("campaigns"), anyString(), any()))
+        when(objectStore.uploadFile(eq("test.png"), eq("campaigns"), anyString(), any()))
                 .thenReturn("https://s3.com/test.png");
         when(fileStoreRepository.save(any(FileStoreModel.class))).thenReturn(fileStoreModel);
 
@@ -71,7 +72,7 @@ class FileServiceImplTest {
 
         assertNotNull(result);
         assertTrue(result.getFileName().contains("test"));
-        verify(fileStoreService).uploadFile(eq("test.png"), eq("campaigns"), anyString(), any());
+        verify(objectStore).uploadFile(eq("test.png"), eq("campaigns"), anyString(), any());
         verify(fileStoreRepository).save(any(FileStoreModel.class));
     }
 
@@ -85,7 +86,7 @@ class FileServiceImplTest {
                 .build();
 
         when(fileStoreRepository.findByFileName("test.png")).thenReturn(Optional.of(existing));
-        when(fileStoreService.uploadFile(eq("test.png"), eq("campaigns"), anyString(), any()))
+        when(objectStore.uploadFile(eq("test.png"), eq("campaigns"), anyString(), any()))
                 .thenReturn("https://s3.com/test.png");
         when(fileStoreRepository.save(any(FileStoreModel.class))).thenReturn(existing);
 
@@ -93,26 +94,22 @@ class FileServiceImplTest {
 
         assertNotNull(result);
         assertTrue(result.getUrl().contains("s3.com"));
-        verify(fileStoreService).uploadFile(eq("test.png"), eq("campaigns"), anyString(), any());
+        verify(objectStore).uploadFile(eq("test.png"), eq("campaigns"), anyString(), any());
         verify(fileStoreRepository).save(existing);
     }
 
     @Test
     void uploadAndGenerateUrl_uploadFails() {
-        try {
-            ByteArrayInputStream stream = new ByteArrayInputStream("test-content".getBytes());
-            when(fileStoreRepository.findByFileName("test.png")).thenReturn(Optional.empty());
-            when(fileStoreService.uploadFile(anyString(), anyString(), anyString(), any()))
-                    .thenThrow(new IOException("Upload failed"));
+        ByteArrayInputStream stream = new ByteArrayInputStream("test-content".getBytes());
+        when(fileStoreRepository.findByFileName("test.png")).thenReturn(Optional.empty());
+        when(objectStore.uploadFile(anyString(), anyString(), anyString(), any()))
+                .thenThrow(new AdydFileException("Upload failed", "upload failed"));
 
-            AdydException exception = assertThrows(AdydException.class,
-                    () -> fileService.uploadAndGenerateUrl("test.png", stream));
+        AdydException exception = assertThrows(AdydException.class,
+                () -> fileService.uploadAndGenerateUrl("test.png", stream));
 
-            assertTrue(exception.getMessage().contains("Error uploading campaign image"));
-            verify(fileStoreRepository, never()).save(any());
-        } catch (IOException e) {
-            fail("Unexpected exception: " + e.getMessage());
-        }
+        assertTrue(exception.getMessage().contains("Error uploading campaign image"));
+        verify(fileStoreRepository, never()).save(any());
     }
 
     @Test

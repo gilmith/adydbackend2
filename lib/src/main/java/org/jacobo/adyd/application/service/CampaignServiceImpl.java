@@ -14,7 +14,7 @@ import org.jacobo.adyd.domain.repository.PlayerClassRepository;
 import org.jacobo.adyd.domain.repository.RaceRepository;
 import org.jacobo.adyd.domain.service.CampaignService;
 import org.jacobo.adyd.domain.service.FileService;
-import org.jacobo.adyd.domain.service.FileStoreService;
+import org.jacobo.adyd.domain.service.infra.BucketStore;
 import org.jacobo.adyd.infraestructure.mapper.CampaignDtoMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -34,7 +34,7 @@ public class CampaignServiceImpl implements CampaignService {
     private final CampaignDtoMapper campaignMapper;
     private final RaceRepository raceRepository;
     private final PlayerClassRepository playerClassRepository;
-    private final FileStoreService fileStoreService;
+    private final BucketStore bucketStore;
     private final FileService fileService;
 
     @Override
@@ -52,8 +52,8 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public CampaignModel create(CampaignModel campaign) {
-        if(!fileStoreService.existsBucket("campaigns")) {
-            fileStoreService.createBucket("campaigns");
+        if(!bucketStore.existsBucket("campaigns")) {
+            bucketStore.createBucket("campaigns");
         }
         try {
             val filestoreModel = fileService.uploadAndGenerateUrl(campaign.getCampaignImage().getFilename(), campaign.getCampaignImage().getInputStream());

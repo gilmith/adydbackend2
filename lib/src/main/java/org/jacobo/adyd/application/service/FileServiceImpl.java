@@ -5,10 +5,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.jacobo.adyd.domain.exception.AdydException;
+import org.jacobo.adyd.domain.exception.AdydFileException;
 import org.jacobo.adyd.domain.model.FileStoreModel;
 import org.jacobo.adyd.domain.repository.FileStoreRepository;
 import org.jacobo.adyd.domain.service.FileService;
-import org.jacobo.adyd.domain.service.FileStoreService;
+import org.jacobo.adyd.domain.service.infra.ObjectStore;
 
 import org.springframework.stereotype.Service;
 
@@ -23,12 +24,12 @@ import java.util.Optional;
 public class FileServiceImpl implements FileService {
 
     private final FileStoreRepository fileStoreRepository;
-    private final FileStoreService fileStoreService;
+    private final ObjectStore objectStore;
 
 
     @Override
     public Boolean existsFileInStorage(String fileName, String bucket) {
-        return fileStoreService.exists(fileName, bucket);
+        return objectStore.exists(fileName, bucket);
     }
 
     @Override
@@ -45,11 +46,11 @@ public class FileServiceImpl implements FileService {
             val fileStoreModel = new FileStoreModel();
             fileStoreModel.setFileName(fileName);
             String contentType = URLConnection.guessContentTypeFromName(fileName);
-            fileStoreModel.setUrl(fileStoreService.uploadFile(fileName, "campaigns", contentType,
+            fileStoreModel.setUrl(objectStore.uploadFile(fileName, "campaigns", contentType,
                     stream));
             return fileStoreRepository.save(fileStoreModel);
-        } catch (IOException e) {
-            log.error("Error uploading campaign image", e);
+        } catch (AdydFileException e) {
+            log.error(e.getDetailedMessage());
             throw new AdydException("Error uploading campaign image");
         }
     }
@@ -58,9 +59,12 @@ public class FileServiceImpl implements FileService {
     private FileStoreModel updateFileStoreModel(FileStoreModel fileStoreModel, String fileName, InputStream stream) {
         try (InputStream inputStream = stream) {
             String contentType = URLConnection.guessContentTypeFromName(fileName);
-            fileStoreModel.setUrl(fileStoreService.uploadFile(fileName, "campaigns", contentType,
+            fileStoreModel.setUrl(objectStore.uploadFile(fileName, "campaigns", contentType,
                     inputStream));
             return fileStoreRepository.save(fileStoreModel);
+        } catch (AdydFileException e) {
+            log.error(e.getDetailedMessage());
+            throw new AdydException("Error uploading campaign image");
         } catch (IOException e) {
             log.error("Error uploading campaign image", e);
             throw new AdydException("Error uploading campaign image");
