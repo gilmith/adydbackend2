@@ -1,8 +1,12 @@
 package org.jacobo.adyd.infraestructure.controller;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.jacobo.adyd.api.ApiUtil;
 import org.jacobo.adyd.api.CampaignControllerApi;
 import org.jacobo.adyd.api.dto.CampaignDto;
 import org.jacobo.adyd.api.dto.CampaignPlayerClassDto;
@@ -12,8 +16,11 @@ import org.jacobo.adyd.domain.model.CampaignModel;
 import org.jacobo.adyd.domain.service.CampaignService;
 import org.jacobo.adyd.infraestructure.mapper.CampaignDtoMapper;
 import org.jacobo.adyd.infraestructure.mapper.PageMapper;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -91,6 +98,16 @@ public class CampaignController implements CampaignControllerApi {
     @Override
     public ResponseEntity<Void> delPlayerClassInCampaign(Long campaignId, Long playerClassId, String xAPIVersion) {
         campaignService.deleteCampaignPlayerClass(campaignId, playerClassId);
+        return ResponseEntity.accepted().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> deleteRaceInCampaign(
+            Long campaignId,
+            Long raceId,
+            String xAPIVersion
+    ) {
+        campaignService.deleteCampaignRace(campaignId, raceId);
         return ResponseEntity.accepted().build();
     }
 }
