@@ -9,6 +9,7 @@ import org.jacobo.adyd.domain.exception.NotFoundRunTimeException;
 import org.jacobo.adyd.domain.model.CampaignModel;
 import org.jacobo.adyd.domain.model.CampaignPlayerClassModel;
 import org.jacobo.adyd.domain.model.CampaignRaceModel;
+import org.jacobo.adyd.domain.model.filestore.BucketEnum;
 import org.jacobo.adyd.domain.repository.CampaignRepository;
 import org.jacobo.adyd.domain.repository.PlayerClassRepository;
 import org.jacobo.adyd.domain.repository.RaceRepository;
@@ -52,11 +53,11 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     @Transactional
     public CampaignModel create(CampaignModel campaign) {
-        if(!bucketStore.existsBucket("campaigns")) {
-            bucketStore.createBucket("campaigns");
+        if(!bucketStore.existsBucket(BucketEnum.CAMPAIGNS)) {
+            bucketStore.createBucket(BucketEnum.CAMPAIGNS);
         }
         try {
-            val filestoreModel = fileService.uploadAndGenerateUrl(campaign.getCampaignImage().getFilename(), campaign.getCampaignImage().getInputStream());
+            val filestoreModel = fileService.uploadAndGenerateUrl(campaign.getCampaignImage().getFilename(), BucketEnum.CAMPAIGNS, campaign.getCampaignImage().getInputStream());
             campaign.setFileStore(filestoreModel);
         } catch (IOException e) {
             throw new AdydException("unable to upload image " + e.getMessage());
@@ -71,7 +72,7 @@ public class CampaignServiceImpl implements CampaignService {
         if (campaign.getCampaignImage() != null && campaign.getCampaignImage().exists()) {
             val resource = campaign.getCampaignImage();
             val fileName = resource.getFilename() != null ? resource.getFilename() : "campaign_image";
-            campaign.setFileStore(fileService.uploadAndGenerateUrl(fileName, campaign.getCampaignImage().getInputStream()));
+            campaign.setFileStore(fileService.uploadAndGenerateUrl(fileName, BucketEnum.CAMPAIGNS, campaign.getCampaignImage().getInputStream()));
         }
         return campaignRepository.save(campaignMapper.getModifiedCampaignModel(currentCampaign, campaign));
     }

@@ -319,9 +319,9 @@ paths:
             format: int64
       requestBody:
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              $ref: '#/components/schemas/RaceDto'
+              $ref: '#/components/schemas/RaceUpdateDto'
       responses:
         200:
           description: OK
@@ -820,6 +820,8 @@ components:
         name:
           type: string
           description: "Name of the race in Dungeons & Dragons (e.g. Human, Dwarf, Elf, Tiefling, Dragonborn)"
+        fileStoreUrl:
+          type: string
         lastUpdate:
           type: string
           format: date-time
@@ -1142,6 +1144,20 @@ components:
         bendBars:
           type: integer
           format: int32
+    RaceUpdateDto:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: "New name of the race for advanced dungeons and dragons"
+        description:
+          type: string
+          description: "Sort description of the race"
+        raceImage:
+          type: string
+          format: binary
     CharacteristicBuiltInDto:
       type: object
       required:

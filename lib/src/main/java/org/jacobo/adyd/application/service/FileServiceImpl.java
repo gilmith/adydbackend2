@@ -7,8 +7,10 @@ import lombok.val;
 import org.jacobo.adyd.domain.exception.AdydException;
 import org.jacobo.adyd.domain.exception.AdydFileException;
 import org.jacobo.adyd.domain.model.FileStoreModel;
+import org.jacobo.adyd.domain.model.filestore.BucketEnum;
 import org.jacobo.adyd.domain.repository.FileStoreRepository;
 import org.jacobo.adyd.domain.service.FileService;
+import org.jacobo.adyd.domain.service.infra.BucketStore;
 import org.jacobo.adyd.domain.service.infra.ObjectStore;
 
 import org.springframework.stereotype.Service;
@@ -24,29 +26,30 @@ import java.util.Optional;
 public class FileServiceImpl implements FileService {
 
     private final FileStoreRepository fileStoreRepository;
+    private final BucketStore bucketStore;
     private final ObjectStore objectStore;
 
 
     @Override
-    public Boolean existsFileInStorage(String fileName, String bucket) {
+    public Boolean existsFileInStorage(String fileName, BucketEnum bucket) {
         return objectStore.exists(fileName, bucket);
     }
 
     @Override
-    public FileStoreModel uploadAndGenerateUrl(String fileName, InputStream stream) {
+    public FileStoreModel uploadAndGenerateUrl(String fileName, BucketEnum bucket, InputStream stream) {
         return fileStoreRepository.findByFileName(fileName)
                 .map(fileStoreModel ->
-                    updateFileStoreModel(fileStoreModel, fileName, stream)
-                ).orElseGet(() -> createNewFileStoreModel(fileName, stream));
+                    updateFileStoreModel(fileStoreModel, bucket, fileName, stream)
+                ).orElseGet(() -> createNewFileStoreModel(fileName, bucket, stream));
 
     }
 
-    private FileStoreModel createNewFileStoreModel(String fileName, InputStream stream) {
+    private FileStoreModel createNewFileStoreModel(String fileName, BucketEnum bucket, InputStream stream) {
         try {
             val fileStoreModel = new FileStoreModel();
             fileStoreModel.setFileName(fileName);
             String contentType = URLConnection.guessContentTypeFromName(fileName);
-            fileStoreModel.setUrl(objectStore.uploadFile(fileName, "campaigns", contentType,
+            fileStoreModel.setUrl(objectStore.uploadFile(fileName, bucket, contentType,
                     stream));
             return fileStoreRepository.save(fileStoreModel);
         } catch (AdydFileException e) {
@@ -56,10 +59,13 @@ public class FileServiceImpl implements FileService {
     }
 
 
-    private FileStoreModel updateFileStoreModel(FileStoreModel fileStoreModel, String fileName, InputStream stream) {
+    private FileStoreModel updateFileStoreModel(FileStoreModel fileStoreModel, BucketEnum bucket, String fileName, InputStream stream) {
         try (InputStream inputStream = stream) {
+            if(!bucketStore.existsBucket(bucket)){
+                bucketStore.createBucket(bucket);
+            }
             String contentType = URLConnection.guessContentTypeFromName(fileName);
-            fileStoreModel.setUrl(objectStore.uploadFile(fileName, "campaigns", contentType,
+            fileStoreModel.setUrl(objectStore.uploadFile(fileName, bucket, contentType,
                     inputStream));
             return fileStoreRepository.save(fileStoreModel);
         } catch (AdydFileException e) {

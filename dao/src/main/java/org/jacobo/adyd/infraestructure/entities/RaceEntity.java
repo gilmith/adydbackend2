@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.Optional;
 import java.util.Set;
 
 @EqualsAndHashCode(callSuper = true, exclude = {"campaigns", "raceCharacteristicEntities"})
@@ -26,5 +27,9 @@ public class RaceEntity extends CommonEntity{
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_race")
     private Set<RaceCharacteristicsEntity> raceCharacteristicEntities;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "file_store_id")
+    private FileStoreEntity fileStoreEntity;
 
 }

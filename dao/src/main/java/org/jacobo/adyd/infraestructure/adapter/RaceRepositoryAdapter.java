@@ -2,6 +2,7 @@ package org.jacobo.adyd.infraestructure.adapter;
 
 
 import lombok.RequiredArgsConstructor;
+import org.jacobo.adyd.domain.exception.NotFoundRunTimeException;
 import org.jacobo.adyd.domain.model.RaceModel;
 import org.jacobo.adyd.domain.repository.RaceRepository;
 import org.jacobo.adyd.infraestructure.mapper.RaceMapper;
@@ -20,8 +21,18 @@ public class RaceRepositoryAdapter implements RaceRepository {
     private final RaceJpaRepository raceJpaRepository;
     private final RaceMapper raceMapper;
     @Override
-    public RaceModel save(RaceModel campaign) {
-        return raceMapper.toDomain(raceJpaRepository.save(raceMapper.toEntity(campaign)));
+    public RaceModel save(RaceModel raceModel) {
+        return raceMapper.toDomain(raceJpaRepository.save(raceMapper.toEntity(raceModel)));
+    }
+
+    @Override
+    public RaceModel update(RaceModel raceModel) {
+        return raceJpaRepository.findById(raceModel.getId())
+                .map(current -> {
+                    raceMapper.updateEntity(current, raceMapper.toEntity(raceModel));
+                    return raceMapper.toDomain(raceJpaRepository.save(current));
+                })
+                .orElseThrow(() -> new NotFoundRunTimeException("Race id not found"));
     }
 
     @Override

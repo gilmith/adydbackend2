@@ -2,6 +2,7 @@ package org.jacobo.adyd.domain.model;
 
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.springframework.core.io.Resource;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -10,8 +11,10 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 public class RaceModel extends BaseModel{
 
-    private Long id;
     private String name;
+    private FileStoreModel fileStore;
+    private String description;
+    private Resource raceImage;
 
 
 }

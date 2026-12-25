@@ -7,17 +7,19 @@ import org.jacobo.adyd.domain.model.RaceModel;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.springframework.data.domain.Page;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface RaceDtoMapper {
 
     @Mapping(target = "lastUpdate", expression = "java(resolveLastUpdate(race, xApiVersion))")
     @Mapping(target = "lastUpdater", expression = "java(resolveLastUpdater(race, xApiVersion))")
+    @Mapping(target = "fileStoreUrl", source = "race.fileStore.url")
     RaceDto toDto(RaceModel race, String xApiVersion);
 
     default LocalDateTime resolveLastUpdate(RaceModel raceModel, String xApiVersion) {

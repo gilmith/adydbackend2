@@ -5,6 +5,7 @@ import org.jacobo.adyd.domain.validator.SortValidator;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
+import java.io.IOException;
 import java.util.List;
 
 public interface RaceService {
@@ -18,6 +19,6 @@ public interface RaceService {
 
     RaceModel getRaceById(Long raceId);
 
-    RaceModel updateRace(Long raceId, RaceModel raceModel);
+    RaceModel updateRace(Long raceId, RaceModel raceModel) throws IOException;
 
 }

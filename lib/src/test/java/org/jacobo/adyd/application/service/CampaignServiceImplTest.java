@@ -2,6 +2,7 @@ package org.jacobo.adyd.application.service;
 
 import org.jacobo.adyd.domain.exception.NotFoundRunTimeException;
 import org.jacobo.adyd.domain.model.*;
+import org.jacobo.adyd.domain.model.filestore.BucketEnum;
 import org.jacobo.adyd.domain.repository.CampaignRepository;
 import org.jacobo.adyd.domain.repository.PlayerClassRepository;
 import org.jacobo.adyd.domain.repository.RaceRepository;
@@ -107,8 +108,8 @@ class CampaignServiceImplTest {
                 .fileName("test.png")
                 .build();
 
-        when(bucketStore.existsBucket("campaigns")).thenReturn(true);
-        when(fileService.uploadAndGenerateUrl(anyString(), any(InputStream.class))).thenReturn(fileStore);
+        when(bucketStore.existsBucket(BucketEnum.CAMPAIGNS)).thenReturn(true);
+        when(fileService.uploadAndGenerateUrl(anyString(), any(BucketEnum.class), any(InputStream.class))).thenReturn(fileStore);
         when(campaignRepository.save(campaign)).thenReturn(campaign);
         CampaignModel result = campaignService.create(campaign);
         assertNotNull(result);
@@ -171,13 +172,13 @@ class CampaignServiceImplTest {
                 .build();
         
         when(campaignRepository.findById(1L)).thenReturn(Optional.of(existing));
-        when(fileService.uploadAndGenerateUrl(anyString(), any(InputStream.class))).thenReturn(fileStore);
+        when(fileService.uploadAndGenerateUrl(anyString(), any(BucketEnum.class), any(InputStream.class))).thenReturn(fileStore);
         when(campaignMapper.getModifiedCampaignModel(any(), any())).thenReturn(updated);
         when(campaignRepository.save(any())).thenReturn(updated);
 
         CampaignModel result = campaignService.update(updated);
         assertNotNull(result);
-        verify(fileService).uploadAndGenerateUrl(eq("test.png"), any(InputStream.class));
+        verify(fileService).uploadAndGenerateUrl(eq("test.png"), any(BucketEnum.class),  any(InputStream.class));
     }
 
     @Test

@@ -301,6 +301,36 @@
                 </executions>
             </plugin>
 
+            <!-- Documentación de API en Markdown con jMarkDoc (doclet, no está en Maven Central).
+                 Se regenera en cada build (fase prepare-package) y también con mvn javadoc:javadoc.
+                 Salida: target/site/apidocs/*.md por módulo.
+                 El JAR se descarga de: https://github.com/AdamBien/jMarkDoc/releases/latest/download/jmarkdoc.jar -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                    <doclet>airhacks.jmarkdoc.boundary.MarkdownDoclet</doclet>
+                    <docletPath>${project.parent.basedir}/zbo/jmarkdoc.jar</docletPath>
+                    <useStandardDocletOptions>false</useStandardDocletOptions>
+                    <!-- El JDK 25+ ya no acepta el flag no-fonts; el plugin lo pasa por defecto. -->
+                    <disableNoFonts>true</disableNoFonts>
+                    <additionalOptions>
+                        <additionalOption>--output</additionalOption>
+                        <additionalOption>${project.build.directory}/site/apidocs</additionalOption>
+                    </additionalOptions>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-agent-docs</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>javadoc</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <plugin>
                 <groupId>org.sonarsource.scanner.maven</groupId>
                 <artifactId>sonar-maven-plugin</artifactId>

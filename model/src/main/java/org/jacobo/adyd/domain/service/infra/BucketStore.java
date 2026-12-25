@@ -1,8 +1,10 @@
 package org.jacobo.adyd.domain.service.infra;
 
+import org.jacobo.adyd.domain.model.filestore.BucketEnum;
+
 public interface BucketStore {
 
-    Boolean existsBucket(String bucketName);
+    Boolean existsBucket(BucketEnum bucketName);
 
-    void createBucket(String bucketName);
+    void createBucket(BucketEnum bucketName);
 }

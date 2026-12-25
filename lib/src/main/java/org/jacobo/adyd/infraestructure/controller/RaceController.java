@@ -3,21 +3,25 @@ package org.jacobo.adyd.infraestructure.controller;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.jacobo.adyd.api.RaceControllerApi;
 import org.jacobo.adyd.api.dto.PaginatedDto;
 import org.jacobo.adyd.api.dto.RaceDto;
+import org.jacobo.adyd.domain.model.RaceModel;
 import org.jacobo.adyd.domain.service.RaceService;
 import org.jacobo.adyd.infraestructure.mapper.PageMapper;
 import org.jacobo.adyd.infraestructure.mapper.RaceDtoMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.Nullable;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
@@ -39,7 +43,7 @@ public class RaceController implements RaceControllerApi {
     }
 
     @Override
-    public ResponseEntity<RaceDto> createNewRace(String xAPIVersion, RaceDto raceDto){
+    public ResponseEntity<RaceDto> createNewRace(String xAPIVersion, RaceDto raceDto) {
         return ResponseEntity.ok(raceDtoMapper.toDto(raceService.createNewRace(raceDtoMapper.toModel(raceDto)), xAPIVersion));
     }
 
@@ -55,7 +59,23 @@ public class RaceController implements RaceControllerApi {
     }
 
     @Override
-    public ResponseEntity<RaceDto> modifyRace(Long raceId, String xAPIVersion, RaceDto raceDto) {
-        return ResponseEntity.ok(raceDtoMapper.toDto(raceService.updateRace(raceId, raceDtoMapper.toModel(raceDto)), xAPIVersion));
+    public ResponseEntity<RaceDto> modifyRace(Long raceId,
+                                              String xAPIVersion,
+                                              String name,
+                                              String description,
+                                              MultipartFile raceImage) {
+        try {
+            return ResponseEntity.ok(raceDtoMapper
+                    .toDto(raceService.updateRace(raceId,
+                                    RaceModel.builder()
+                                            .id(raceId)
+                                            .name(name)
+                                            .description(description)
+                                            .raceImage(Objects.nonNull(raceImage) ? raceImage.getResource() : null)
+                                            .build()),
+                            xAPIVersion));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

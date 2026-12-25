@@ -264,6 +264,7 @@ git push --force origin main</argument>
                                         <argument>set -e
 CLIENT_DIR="${project.basedir}/target/generated-clients/angular"
 VERSION="${project.version}"
+if [ -n "$CLIENT_VERSION" ]; then VERSION="$CLIENT_VERSION"; fi
 REGISTRY="${verdaccio.registry}"
 cd "$CLIENT_DIR"
 export CLIENT_VERSION="$VERSION"

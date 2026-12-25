@@ -11,6 +11,8 @@ public interface RaceRepository {
 
     RaceModel save(RaceModel campaign);
 
+    RaceModel update(RaceModel race);
+
     Optional<RaceModel> findById(Long id);
 
     Page<RaceModel> findAll(PageRequest pagination);

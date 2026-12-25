@@ -28,4 +28,8 @@ public class PlayerClassEntity extends CommonEntity {
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_player_class")
     private Set<PlayerClassCharacteristicEntity> playerClassCharacteristicEntities;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "file_store_id")
+    private FileStoreEntity fileStoreEntity;
 }

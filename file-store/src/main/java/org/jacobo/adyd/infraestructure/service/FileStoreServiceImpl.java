@@ -3,6 +3,7 @@ package org.jacobo.adyd.infraestructure.service;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.jacobo.adyd.domain.exception.AdydFileException;
+import org.jacobo.adyd.domain.model.filestore.BucketEnum;
 import org.jacobo.adyd.domain.service.infra.BucketStore;
 import org.jacobo.adyd.domain.service.infra.ObjectStore;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,9 +28,9 @@ public class FileStoreServiceImpl implements ObjectStore, BucketStore {
     }
 
     @Override
-    public String uploadFile(String fileName, String bucket, String contentType, InputStream inputStream) throws AdydFileException {
+    public String uploadFile(String fileName, BucketEnum bucket, String contentType, InputStream inputStream) throws AdydFileException {
         val request = PutObjectRequest.builder()
-                .bucket(bucket)
+                .bucket(bucket.getBucketName())
                 .key(fileName)
                 .contentType(contentType)
                 .build();
@@ -44,9 +45,9 @@ public class FileStoreServiceImpl implements ObjectStore, BucketStore {
     }
 
     @Override
-    public Boolean exists(String fileName, String bucket) {
+    public Boolean exists(String fileName, BucketEnum bucket) {
         val headRequest = HeadObjectRequest.builder()
-                .bucket(bucket)
+                .bucket(bucket.getBucketName())
                 .key(fileName)
                 .build();
         try {
@@ -58,8 +59,8 @@ public class FileStoreServiceImpl implements ObjectStore, BucketStore {
     }
 
     @Override
-    public Boolean existsBucket(String bucketName) {
-        val bucketRequest = HeadBucketRequest.builder().bucket(bucketName).build();
+    public Boolean existsBucket(BucketEnum bucket) {
+        val bucketRequest = HeadBucketRequest.builder().bucket(bucket.getBucketName()).build();
         try {
             return adydS3.headBucket(bucketRequest).sdkHttpResponse().isSuccessful();
         } catch (NoSuchBucketException e){
@@ -69,10 +70,10 @@ public class FileStoreServiceImpl implements ObjectStore, BucketStore {
     }
 
     @Override
-    public void createBucket(String bucketName) {
+    public void createBucket(BucketEnum bucket) {
         val bucketRequest = CreateBucketRequest
                 .builder()
-                .bucket(bucketName)
+                .bucket(bucket.getBucketName())
                 .build();
         try {
             adydS3.createBucket(bucketRequest).sdkHttpResponse().isSuccessful();

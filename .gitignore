@@ -15,3 +15,6 @@ app/src/main/resources/application.yaml
 
 #.infinigraph
 ./infigraph
+
+# jMarkDoc (doclet descargado de GitHub Releases)
+zbo/
